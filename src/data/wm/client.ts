@@ -189,9 +189,12 @@ export function describeError(e: unknown): string {
     return e.message || '鉴权失败';
   }
   if (e instanceof WmClientError) {
+    // SKILL_NOT_RUNNABLE：服务端 message 已带该 pack 的执行面路由（details.runtime/alternative 的
+    // 文字版），优先透出；静态文案只做旧服务端兜底。
+    if (e.code === 'SKILL_NOT_RUNNABLE' && e.message) return e.message;
     const known: Record<string, string> = {
       ARGS_REQUIRED: '请求参数格式错误',
-      SKILL_NOT_RUNNABLE: '该技能在开放平台下不可直接调用',
+      SKILL_NOT_RUNNABLE: '该技能不开放直接调用（引导/查询型 Pack），请改用其对应的分析接口',
       EVAL_FAILED: '接口执行失败，请稍后重试',
       INPUT_INVALID: '输入参数不合法',
       BAD_JSON: '接口返回了非预期内容',
